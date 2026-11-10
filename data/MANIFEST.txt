@@ -1,0 +1,38 @@
+# news_cascade 数据版本清单
+#
+# 自动生成，需提交进版本库：数据本身几百 MB 不进库，靠这份清单锚定。
+#
+# 校验数据：python -m training.data_manifest --verify
+# 重新生成：python -m training.data_clean（会覆盖本文件）
+#
+# 字段说明
+#   源文件    洗出这批数据的脚本 + sha256；对不上说明代码改了但数据没重洗。
+#   策略      清洗规则取值，来自 training/config.py 的 CleanPolicy。
+#   数据文件  required 必须有；optional 有则校验。
+#
+# 字节数与 sha256 按换行归一化（CRLF 视同 LF）计算，避免不同检出设置下的假阳性。
+#
+# 文件行格式（供脚本解析，请勿手改）：
+#   源文件:   <相对路径> | <字节数> | <sha256>
+#   数据文件: <required|optional> | <相对路径> | <字节数> | <行数> | <sha256>
+
+
+版本: v1
+生成时间: 2026-12-01 12:48:56
+生成提交: ca2932c
+策略: drop_labels=news,article,tip,cc | drop_sub_buckets=other | min_class_count=100 | max_labels=4
+切分: seed=42 | valid_ratio=0.03 | test_ratio=0.03
+
+源文件: training/data_clean.py | 14489 | 6a0f7acb53276a12496b7e2efab5fea5ab1070d27946e54c669bbde9bed622be
+源文件: training/config.py | 8239 | 1e2ecdd9f5a1b637cee1980a3a5bb84abbd36b11a0380d13c54ac3752e8c455d
+
+数据文件: required | data/raw/L1_train.txt | 205332870 | 2484675 | 16272f6a82cd942fbe1a5ae674dcca278aa5d707c01ad84cdb56b8b260641d54
+数据文件: required | data/raw/L1_valid.txt | 6553442 | 79298 | 4509a73d80a2d9108eb3d0416b4208bff9d4b74495e7fd9237db6ffbad72a509
+数据文件: required | data/raw/L1_test.txt | 6556707 | 79298 | 680698566ec1d5bafedf36673f7a7eaf97562909f5464546180ea0b76340e132
+数据文件: required | data/raw/L2_train.txt | 140770151 | 1698560 | 7e73e80d8639edf2e5308eb3d0af88bc2cba6fe8f040c01704aa13bef26f3d02
+数据文件: required | data/raw/L2_valid.txt | 4494699 | 54209 | 0ddcba659a3891a1a825267ff8ac3efa6b44cfc94be5b6d348eaffa05b31e5e5
+数据文件: required | data/raw/L2_test.txt | 4482998 | 54209 | 0365f06fc957b306824e4a1bd26b6cdf8860e27f848b31a4ac4df7b886849845
+数据文件: required | data/L1_labels.txt | 872 | 73 | 45d45ae18006c1fb61edc1f3cd7980be337aec655a65c7ce4fdefa60d0bdc4e5
+数据文件: required | data/L2_labels.txt | 3778 | 313 | e6c2f29e212018af5feb0ca08fae5157c58e6d48a163af5b88ddacd4c06818ed
+数据文件: required | data/hierarchy.txt | 7547 | 317 | 4e5c7e7d5a26e7eede829bf29c5a53aaed5faf04fed9b0e00b43de4ec19ba6ae
+数据文件: optional | data/raw/mlc_dataset.txt | 719097530 | 2924681 | b66bafe95e30839bebff5f359dadf52d9930cbadc79b85c6ce6291949d4b5a71

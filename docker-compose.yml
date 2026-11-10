@@ -1,0 +1,102 @@
+name: news_cascade
+
+services:
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      args:
+        PIP_INDEX_URL: ${PIP_INDEX_URL:-https://mirrors.cloud.tencent.com/pypi/simple/}
+    image: news_cascade:latest
+    restart: unless-stopped
+    env_file:
+      - .env
+    # ★ 四个模型路径**写在这里，不写在 .env 里**。
+    #
+    #   它们是**容器内**路径，和下面的 volumes 挂载点一一对应 —— 写在一起，
+    #   改挂载时不可能只改一边。这也是 config.py 那句「这里的相对路径必须
+    #   和 app/config.py 的默认值一一对应」的落点。
+    #
+    #   ⚠️ 为什么不能放进 .env：`python wsgi.py` 在本机跑时，只要环境里装了
+    #      python-dotenv，Flask 的 run() 就会把 .env 读进来（`cli.load_dotenv`）。
+    #      那份 .env 如果是给 docker 用的，本机就会拿到 /app/model/... ——
+    #      每个请求都 FileNotFoundError，而报错指向一个本机不存在的路径。
+    #      **装没装这个包决定走哪条分支，且不报错。**
+    #
+    #   environment: 的优先级高于 env_file，所以两种跑法各拿各的路径：
+    #       容器   这里的 /app/model/...
+    #       本机   app/config.py 里 BASE_DIR/model/... 的默认值
+    environment:
+      FASTTEXT_L1: /app/model/ft_L1.bin
+      TEXTCNN_L1: /app/model/quantized/textcnn
+      BERT_DISTILLED: /app/model/quantized/distilled
+      BERT_TEACHER: /app/model/quantized/teacher
+      # ★ 二级类（层，不是级）。它不在级联里，是并行的输出头 ——
+      #   加载/推理失败只会让 sub_labels 变 null（代码里已兜底），
+      #   不会让任何一条决策线失效。
+      FASTTEXT_L2: /app/model/ft_L2_ova.bin
+    # ★ 只挂**运行时真正要用的那四个产物**，不要整个 ./model 挂进来。
+    #
+    #   model/ 目录下躺着 1.5 GB，其中大部分运行时用不到：
+    #       bert-base-chinese/            393 MB  下载缓存，训练用
+    #       rbt3_student/                 150 MB  蒸馏的起点，不是产物
+    #       rbt3_distilled/train_state.pt 462 MB  断点
+    #       rbt3_distilled/（torch 版）    154 MB  线上跑的是 int8 ONNX，不用它
+    #       ft_L1_ova.bin                  12 MB  对照实验
+    #
+    #   整个挂进去有两个坏处：部署时要多传 1 GB，以及**把一个已经废弃的
+    #   模型版本也暴露给了容器** —— 哪天路径配错，服务会静默地跑旧模型。
+    #
+    #   ★ 用逐路径挂载而不是建一个 model/serve/ 目录：后者要复制一份，
+    #     磁盘上是实打实的两份 460 MB，而且复制之后两边会各自过期。
+    #     挂载的行数多一点，但只有一份数据，不可能出现两个版本。
+    #
+    #   ⚠️ 这里的相对路径必须和 app/config.py 的默认值一一对应，
+    #      改了那个文件这里要跟着改。对不上时服务会以「产物不存在」失败，
+    #      错误信息里带着完整路径，不难查。
+    volumes:
+      - ./model/ft_L1.bin:/app/model/ft_L1.bin:ro
+      # ★ fastText 的溯源文件要**单独挂一行**：它是单文件挂载，边上那三个
+      #   ONNX 是目录挂载，sidecar 跟着目录一起进去了，它没有这个便利。
+      #
+      #   这份 sidecar 记的是「模型是照哪份清单训的」，少了它，容器里就**证明不了**
+      #   `__label__N` 指的是哪个类 —— 而清单（data/L1_labels.txt）是**打进镜像**的、
+      #   模型是**挂进来的**，两者来自不同时间点，正是会错配的那一对。
+      #   见 common/provenance.py。
+      #
+      #   ⚠️ 宿主上没有这个文件时，Docker 会在容器里那个路径建一个**目录**，
+      #      不报错。那种情况下检查会说「证明不了」而不是崩 —— 是故意的，
+      #      一个可选的溯源文件不该有让服务起不来的权力。补写：
+      #      python -m training.model_train fasttext
+      - ./model/ft_L1.bin.meta.json:/app/model/ft_L1.bin.meta.json:ro
+      # ★ 二级类同理，**也是两行**。它和 ft_L1 是各自独立的产物，
+      #   不是同一个模型的两层输出 —— 少挂任何一个，那一层就不出声。
+      - ./model/ft_L2_ova.bin:/app/model/ft_L2_ova.bin:ro
+      - ./model/ft_L2_ova.bin.meta.json:/app/model/ft_L2_ova.bin.meta.json:ro
+      - ./model/quantized/textcnn:/app/model/quantized/textcnn:ro
+      - ./model/quantized/distilled:/app/model/quantized/distilled:ro
+      - ./model/quantized/teacher:/app/model/quantized/teacher:ro
+    # 环境变量统一由 .env 提供（见 .env.example）。
+    # ★ 不要把具体变量名写在这里 —— 之前这里写的是上一代项目的
+    #   MODEL_PATH / CLASS_FILE，而本项目的配置键叫 FASTTEXT_L1 /
+    #   BERT_TEACHER 等，写错了不报错，只是静默失效。
+    expose:
+      - "8000"
+    healthcheck:
+      test: [ "CMD", "python", "-c", "import urllib.request,sys; sys.exit(0 if urllib.request.urlopen('http://127.0.0.1:8000/api/v1/', timeout=3).status==200 else 1)" ]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 40s
+
+  nginx:
+    image: nginx:alpine
+    restart: unless-stopped
+    depends_on:
+      app:
+        condition: service_healthy
+    ports:
+      - "80:80"
+    volumes:
+      - ./nginx/nginx.conf:/etc/nginx/conf.d/default.conf:ro
+      - ./front/dist:/usr/share/nginx/html:ro

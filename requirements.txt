@@ -1,0 +1,87 @@
+# ---------- 在线服务 ----------
+flask==3.1.3
+jieba==0.42.1
+
+# ★ **三级**模型的推理依赖，**服务跑起来必须有这两样**
+#
+#   onnxruntime   跑三级全部的 ONNX 产物（见下）
+#   transformers  **只用了它的 tokenizer**，模型本身不走它
+#
+#   三级各有各的形态，但到线上都收敛成 ONNX 一种：
+#
+#       第一级 textcnn    model/quantized/textcnn/   19.6 MB   未量化，只导了格式
+#       第二级 student    model/quantized/distilled/ 37 MB     154 → 37，Top-3 掉 0.0035
+#       第三级 teacher    model/quantized/teacher/   98 MB     390 → 98，Top-1 掉 0.0024
+#
+#   ⚠️ 第一级导 ONNX **不是为了提速**（实测反而慢，见 docs/部署说明.md 第二节），
+#      是为了去掉 torch 依赖：镜像是故意不装 torch 的。
+#
+# ⚠️ 为什么 ONNX 版还要 transformers：一个很自然的想法是「既然不装 torch，
+#    tokenizer 也别要了，直接用 tokenizers 库读 tokenizer.json」—— 别那么做。
+#    训练时用 AutoTokenizer，线上用另一套实现，只要有一个 token 对不上
+#    （post-processor 加不加 [CLS]、截断从哪边、padding 落哪侧），模型的输入
+#    就变了 —— 而且**不报错**，只是线上比离线差几个点，最难查的那类问题。
+#    transformers 本身（不带 torch）装完 68 MB，比 torch 小一个量级。
+onnxruntime==1.30.0
+transformers==4.35.2
+
+# ---------- 数据与评测 ----------
+numpy==2.5.3
+
+# ---------- 第一级模型 ----------
+fasttext-wheel==0.9.2
+
+# 测试依赖见 requirements-dev.txt；生产镜像不安装 pytest / requests。
+# gunicorn 由 Dockerfile 单独锁定版本安装（本地 Windows 不需要它）。
+
+# ============================================================================
+# ★ 为什么**不装 torch**：把体积这个理由说清楚
+#
+#   这个决定原本是拿「CUDA 版单个包 2 GB 起」论证的。**那个理由站不住** ——
+#   这个镜像跑纯 CPU 推理，没有任何人会在 CPU 服务镜像里装 CUDA 版。
+#   说得像在省 2 GB，实际在省的是下面这个数（都是量出来的，不是估的）：
+#
+#       CPU 版 torch wheel（linux x86_64 / cp312 / 2.9.1）  176 MB（下载）
+#                                                          装完约 700 MB ~ 1 GB
+#       onnxruntime                                          44 MB
+#       transformers（不带 torch）                            68 MB
+#
+#   所以真实的体积差是 **10 倍左右，不是 50 倍**。
+#
+#   ────────────────────────────────────────
+#   ★ 真正让这个决定成立的是另外三条，体积排最后：
+#
+#   1. **推理栈收敛 —— 这条最值钱。**
+#      四个模型现在只需要两套运行时（fastText 的 C++ 库 + onnxruntime）。
+#      装 torch 就是三套，而本项目**两次部署洞都是同一个形状**：
+#      一个模型有两种形态，线上挂错了那一份。
+#
+#          第一次  第三级挂了 torch 版老师   → 13.8% 的请求 ImportError
+#          第二次  第一级挂了 torch TextCNN  → **100% 的请求**都失败
+#
+#      第二次是修完第一次之后写了个「把 torch 挡掉再加载一遍」的测试，
+#      测试立刻把它揪出来的（tests/test_infer.py）。少一套运行时，
+#      就少一整类这种「本地发现不了」的洞。
+#
+#   2. **int8 量化。** 老师 390 → 98 MB 而 Top-1 只掉 0.0024；学生 154 → 37 MB。
+#      torch CPU 也能量化，但对 BERT 的覆盖远不如 onnxruntime 的
+#      quantize_dynamic 成熟。**这一条是 ONNX 实打实换来的，和镜像是两码事。**
+#
+#   3. **部署产物是一个冻结的二进制。** 评测测的就是线上跑的那一份，
+#      环境差异没法在加载时改变它。见 infer/base.py 里那条评测纪律。
+#
+#   ────────────────────────────────────────
+#   ⚠️ 代价也要认，别只讲好处：
+#
+#   · **第一级导 ONNX 是三级里最亏的一笔。** 19.6 MB 的卷积网，换掉 176 MB
+#     的 wheel —— 但它**更慢**（实测 0.65~0.84 倍速），而第一级 100% 的流量
+#     都要过。如果重来一次，让 BERT 两级走 ONNX、TextCNN 直接用 torch CPU
+#     是更划算的。之所以没这么选，是因为那样 torch 和 onnxruntime 会同时
+#     在场，**就一定有人顺手用 torch 去加载 BERT** —— 而线上那个是 int8 ONNX。
+#     单栈 ONNX 在结构上排除了这件事。两条路各有一个洞，我们选了有测试守着的那个。
+#
+#   · **多了一个静默失效模式**：重训了 model/bert_teacher 却忘了重跑
+#     `python -m training.model_quantize teacher`，线上跑的就是旧 ONNX，
+#     而且**不报错**。torch 单栈没这个问题（权重就是那一个目录）。
+#
+# 训练环境单独装：  pip install -r requirements-train.txt

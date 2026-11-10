@@ -1,0 +1,174 @@
+logs/
+model/
+!model/.gitkeep
+
+# ==========================================
+# 0. 本项目的产出物（体积大，不进版本库）
+# ==========================================
+# 原始数据与切分产物
+data/raw/
+data/pre/
+# 留一个占位文件，保证 clone 下来目录还在
+!data/raw/.gitkeep
+!data/pre/.gitkeep
+# 数据集压缩包 —— 分发用的打包件，几百 MB，绝不进版本库
+# ★ 压缩包后缀要写全：只挡了 zip 和 tar.gz，别人用 rar/7z 打的包就漏过去了，
+#   而一个 `git add -A` 就能把 400 多 MB 推进历史，删起来要重写提交记录。
+*.zip
+*.tar.gz
+*.tgz
+*.rar
+*.7z
+*.tar
+
+# ==========================================
+# 1. Python 核心缓存与编译文件
+# ==========================================
+__pycache__/
+*.py[cod]
+*$py.class
+
+# C 扩展文件
+*.so
+
+# 遗留的清单文件
+*.manifest
+*.spec
+
+# ==========================================
+# 2. 分发与打包 (Distribution / Packaging)
+# ==========================================
+bin/
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+share/wheels/
+*.egg-info/
+
+# ★ 上面这一块是 Python 打包的产物目录（setuptools / buildout 的模板），
+#   其中 `lib/` 匹配的是**任意层级**叫 lib 的目录 —— 于是它把
+#   `front/src/lib/` 整个吃掉了。
+#
+#   而那是前端的**源码**，不是产物：decision.js（把后端 trace 翻译成
+#   「为什么升级」）、labels.js、samples.js，被 7 个组件 9 处 import，
+#   连 App.vue 自己都 import 它。
+#
+#   实测后果：`git ls-files front/` 有 18 个文件，src/lib 下一个都没有 ——
+#   **仓库克隆下来 `npm run build` 直接报 Failed to resolve import。**
+#   本仓库唯一的 lib 目录就是这一个（`find . -type d -name lib`），
+#   所以下面这条例外就是全部，不是「先补一个看看」。
+!front/src/lib/
+.installed.cfg
+*.egg
+MANIFEST
+
+# ==========================================
+# 3. 虚拟环境 (Virtual Environments)
+# ==========================================
+# 建议将所有虚拟环境统一命名（如 venv/ 或 .venv/）
+.venv/
+venv/
+ENV/
+env/
+ENV/src/
+.env/
+
+# Miniconda / Anaconda 导出的本地环境缓存（如果你把环境建在项目内）
+.conda/
+
+# ==========================================
+# 4. PyCharm / JetBrains IDE 配置
+# ==========================================
+.idea/
+# 如果你需要在团队内共享 PyCharm 的运行配置(Run Configurations)或代码风格，
+# 可以取消注释下面这几行，只排除个人本地配置：
+# .idea/*
+# !.idea/runConfigurations/
+# !.idea/codeStyles/
+
+# ==========================================
+# 5. 日志、数据与敏感文件
+# ==========================================
+*.log
+*.pot
+*.pyc
+
+# 敏感的本地环境变量配置文件（防止泄露 API Key、数据库密码）
+.env
+.env.local
+.env.*.local
+
+# ==========================================
+# 6. 测试与覆盖率 (Testing / Coverage)
+# ==========================================
+.htmlcov/
+.tox/
+.nox/
+.coverage
+.coverage.*
+.cache
+nosetests.xml
+coverage.xml
+*.cover
+*.py,cover
+.hypothesis/
+.pytest_cache/
+cover/
+
+# ==========================================
+# 7. Jupyter Notebook 缓存
+# ==========================================
+.ipynb_checkpoints
+
+# ==========================================
+# 8. 操作系统临时文件 (OS generated files)
+# ==========================================
+.DS_Store
+.DS_Store?
+ehthumbs.db
+Icon?
+Thumbs.db
+
+# ==========================================
+# 9. 前端 (Node / Vite)
+# ==========================================
+node_modules/
+front/dist/
+
+# `front/dist/` 是**被 nginx 挂载的那一份**（演示环境正在跑的就是它）。
+# `front/dist-preview/` 是另开一个输出目录做设计预览用的 —— 改版时直接重建
+# `dist/` 等于边改边给演示环境换脸，所以预览走另一个目录：
+#     npm run build -- --outDir dist-preview
+# （vite 对 root 内的 outDir 会自动清空重建，不用加 --emptyOutDir）
+# 两者都是构建产物，都不进版本库。
+front/dist-preview/
+
+# ==========================================
+# 10. 文档的单文件版（图片内嵌，630KB，发给别人用的）
+# ==========================================
+# 跟着仓库走的是 docs/项目介绍.html（47KB，图片走相对路径）。
+# 单文件版是同一份 md 的另一个产物，体积大 12 倍，不进版本库 ——
+# 要发人的时候现跑一次脚本就行：
+#     python scripts/build_doc_html.py --embed
+docs/*.单文件.html
+
+# ==========================================
+# 11. 开源发布时排除的内部文档
+# ==========================================
+# 项目介绍是团队内部长文（含分工、过程记录与口语化描述），不对外发布；
+# docs/项目介绍.html 是它的排版版，同源同内容，一并排除。
+项目介绍.md
+docs/项目介绍.html
+
+# 生成过程中留下的临时核对文件与配图目录
+docs/_chk_*.txt
+ppt_figures/

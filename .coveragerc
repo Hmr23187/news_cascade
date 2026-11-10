@@ -1,0 +1,9 @@
+[run]
+branch = True
+# 只统计在线服务与离线评测共用的判据、预处理和评测逻辑；
+# 模型实现依赖权重与运行环境，训练脚本不在门禁范围内。
+omit =
+    infer/bert_model.py
+    infer/fasttext_model.py
+    infer/textcnn_model.py
+    infer/textcnn_net.py

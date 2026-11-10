@@ -1,0 +1,69 @@
+# .dockerignore —— 构建上下文裁剪
+# 说明：构建上下文为项目根目录（docker-compose.yml 中 context: .），
+#      而 Dockerfile 实际只需要 requirements.txt、wsgi.py、app/ 三项，
+#      其余内容一律排除，以免每次构建都把整个项目传给 Docker daemon。
+
+# 版本控制 / IDE / 系统文件
+.git
+.gitignore
+.idea
+.vscode
+.DS_Store
+**/.DS_Store
+
+# 敏感配置 —— 严禁进入构建上下文
+# SECRET_KEY、OPENAI_API_KEY 等在此类文件中，即便当前未被 COPY 进镜像，
+# 也不应出现在传给 daemon 的上下文里。
+.env
+.env.local
+.env.*.local
+
+# Python 缓存 / 虚拟环境 / 测试缓存
+# 注意：Docker 的匹配需写成 **/__pycache__ 才能命中多级目录，
+#      单个 __pycache__ 只会匹配上下文根目录下的同名项。
+**/__pycache__
+**/*.py[cod]
+*.egg-info
+.pytest_cache
+.mypy_cache
+.ruff_cache
+venv/
+.venv/
+env/
+
+# 日志与本地运行产物
+logs/
+*.log
+
+# 前端：由宿主机单独构建（npm run build），产物经 volume 挂载给 Nginx，
+# 镜像内没有 Node 环境，整个目录都无需进入上下文。
+# 注意：若日后改为在 Docker 内多阶段构建前端，必须删除这一条。
+front/
+
+# 离线训练侧 / 数据 / 运维配置 —— 服务镜像不包含
+#
+# ★ training/ 和 eval/ 这两条是「一整个目录不能进镜像」的边界，
+#   加文件进这两处之前先确认：**镜像里那几项（wsgi.py / app/ / common/ /
+#   infer/）会不会 import 它**。会的话，服务在容器里会以 ModuleNotFoundError
+#   失败，而本地一定复现不了（本地整棵树都在）。
+#   现在这句是查过的，命令在 docs/部署说明.md 第四节坑 1 旁边的注里：
+#       grep -rn "^from training\|^from eval" wsgi.py app/ common/ infer/
+training/
+eval/
+# ★ 只排除大数据目录，**不能整个排除 data/**。
+#   data/ 下的 L1_labels.txt / L2_labels.txt / hierarchy.txt 是几十 KB 的
+#   类别定义文件，Dockerfile 要 COPY 它们进镜像。整个排除的话，
+#   即使写了 COPY 也传不进构建上下文，而且报错信息很不直观。
+data/raw/
+data/pre/
+model/
+prompts/
+nginx/
+tests/
+tools/
+run_pipeline.py
+
+# 容器编排文件自身
+Dockerfile
+docker-compose.yml
+README.md

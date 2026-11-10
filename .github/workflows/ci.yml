@@ -1,0 +1,64 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  online:
+    name: 在线测试与覆盖率
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+
+      - name: 安装运行与测试依赖
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r requirements-dev.txt
+
+      - name: 起占位服务并跑在线测试
+        run: |
+          USE_PLACEHOLDER=true python wsgi.py > /tmp/news_cascade.log 2>&1 &
+          server_pid=$!
+          trap 'kill "$server_pid" 2>/dev/null || true' EXIT
+
+          for _ in $(seq 1 30); do
+            if curl -fsS http://127.0.0.1:8000/api/v1/ >/dev/null; then
+              break
+            fi
+            sleep 1
+          done
+          curl -fsS http://127.0.0.1:8000/api/v1/ >/dev/null || {
+            echo '服务没有起来：'
+            cat /tmp/news_cascade.log
+            exit 1
+          }
+
+          pytest \
+            tests/test_api.py \
+            tests/test_cascade.py \
+            tests/test_extensions.py \
+            tests/test_infer.py \
+            tests/test_metrics.py \
+            tests/test_provenance.py \
+            tests/test_selectors.py \
+            tests/test_taxonomy.py \
+            tests/test_eval.py \
+            tests/test_training_selectors.py \
+            tests/test_skeleton.py \
+            --cov=app \
+            --cov=common \
+            --cov=eval \
+            --cov=infer \
+            --cov-branch \
+            --cov-report=term-missing \
+            --cov-fail-under=70

@@ -1,0 +1,46 @@
+{
+ "meta": {
+  "split": "valid",
+  "source_n": 79298,
+  "clean_n": 28148,
+  "excluded_n": 51150,
+  "excluded_reason": "这些行在 L2 的训练集里（两级各自独立切分所致）",
+  "generated_at": "2026-09-24 10:08:14",
+  "generator": "scripts/export_l2_consistency.py",
+  "l1_model": "fastText（一级类，73 类）",
+  "l2_model": "fastText（二级类 ova，313 类）",
+  "note": "本文件由脚本生成，不要手改。重跑：python scripts/export_l2_consistency.py"
+ },
+ "groups": [
+  {
+   "key": "agree",
+   "zh": "一致",
+   "n": 13407,
+   "share": 0.4763,
+   "l1_acc": 0.7207,
+   "l2_parent_acc": 0.7207
+  },
+  {
+   "key": "conflict",
+   "zh": "矛盾",
+   "n": 14732,
+   "share": 0.5234,
+   "l1_acc": 0.5381,
+   "l2_parent_acc": 0.1734
+  },
+  {
+   "key": "unknown",
+   "zh": "判不了",
+   "n": 9,
+   "share": 0.0003,
+   "l1_acc": 0.0,
+   "l2_parent_acc": 0.0
+  }
+ ],
+ "summary": {
+  "consistency_rate": 0.4765,
+  "judged": 28139,
+  "l1_acc_overall": 0.6249,
+  "l2_parent_acc_overall": 0.434
+ }
+}

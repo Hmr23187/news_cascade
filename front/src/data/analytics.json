@@ -1,0 +1,1132 @@
+{
+ "meta": {
+  "split": "valid",
+  "n": 79298,
+  "generated_at": "2026-09-24 09:02:32",
+  "generator": "scripts/export_analytics.py",
+  "thresholds": {
+   "escalate_at": 0.7,
+   "reject_below": 0.6
+  },
+  "artifacts": {
+   "fasttext": {
+    "path": "model/ft_L1.bin",
+    "mtime": 1790129026
+   },
+   "textcnn": {
+    "path": "model/quantized/textcnn",
+    "mtime": 1790176547
+   },
+   "student": {
+    "path": "model/quantized/distilled",
+    "mtime": 1790176547
+   },
+   "teacher": {
+    "path": "model/quantized/teacher",
+    "mtime": 1790176547
+   }
+  },
+  "calibration_model": {
+   "slot": "student",
+   "zh": "RBT3（蒸馏 + int8）"
+  },
+  "note": "本文件由脚本生成，不要手改。重跑：python scripts/export_analytics.py"
+ },
+ "calibration": {
+  "bins": [
+   {
+    "lo": 0.0,
+    "hi": 0.1,
+    "n": 61,
+    "share": 0.0008,
+    "acc": 0.1311,
+    "mean_conf": 0.0798
+   },
+   {
+    "lo": 0.1,
+    "hi": 0.2,
+    "n": 512,
+    "share": 0.0065,
+    "acc": 0.1816,
+    "mean_conf": 0.1583
+   },
+   {
+    "lo": 0.2,
+    "hi": 0.3,
+    "n": 1026,
+    "share": 0.0129,
+    "acc": 0.2953,
+    "mean_conf": 0.2534
+   },
+   {
+    "lo": 0.3,
+    "hi": 0.4,
+    "n": 1480,
+    "share": 0.0187,
+    "acc": 0.3453,
+    "mean_conf": 0.3531
+   },
+   {
+    "lo": 0.4,
+    "hi": 0.5,
+    "n": 2029,
+    "share": 0.0256,
+    "acc": 0.416,
+    "mean_conf": 0.4533
+   },
+   {
+    "lo": 0.5,
+    "hi": 0.6,
+    "n": 2722,
+    "share": 0.0343,
+    "acc": 0.4952,
+    "mean_conf": 0.5522
+   },
+   {
+    "lo": 0.6,
+    "hi": 0.7,
+    "n": 3843,
+    "share": 0.0485,
+    "acc": 0.5639,
+    "mean_conf": 0.6532
+   },
+   {
+    "lo": 0.7,
+    "hi": 0.8,
+    "n": 5931,
+    "share": 0.0748,
+    "acc": 0.6744,
+    "mean_conf": 0.7541
+   },
+   {
+    "lo": 0.8,
+    "hi": 0.9,
+    "n": 10711,
+    "share": 0.1351,
+    "acc": 0.7783,
+    "mean_conf": 0.856
+   },
+   {
+    "lo": 0.9,
+    "hi": 1.0,
+    "n": 50983,
+    "share": 0.6429,
+    "acc": 0.9564,
+    "mean_conf": 0.9715
+   }
+  ],
+  "n": 79298
+ },
+ "risk_coverage": {
+  "points": [
+   {
+    "escalate_at": 0.3,
+    "answered_acc": 0.8463,
+    "overall_acc": 0.8383,
+    "teacher_traffic": 0.0124,
+    "segments": [
+     {
+      "key": "l1",
+      "zh": "第一级采信",
+      "cost": "fastText + TextCNN",
+      "n": 55755,
+      "share": 0.7031,
+      "acc": 0.8901
+     },
+     {
+      "key": "l2",
+      "zh": "第二级采信",
+      "cost": "RBT3（蒸馏 + int8）",
+      "n": 22556,
+      "share": 0.2844,
+      "acc": 0.7409
+     },
+     {
+      "key": "l3",
+      "zh": "第三级采信",
+      "cost": "BERT int8",
+      "n": 231,
+      "share": 0.0029,
+      "acc": 0.5974
+     },
+     {
+      "key": "rejected",
+      "zh": "拒识 · 转人工",
+      "cost": "转人工复核",
+      "n": 756,
+      "share": 0.0095,
+      "acc": null
+     }
+    ]
+   },
+   {
+    "escalate_at": 0.33,
+    "answered_acc": 0.8477,
+    "overall_acc": 0.8379,
+    "teacher_traffic": 0.0155,
+    "segments": [
+     {
+      "key": "l1",
+      "zh": "第一级采信",
+      "cost": "fastText + TextCNN",
+      "n": 55755,
+      "share": 0.7031,
+      "acc": 0.8901
+     },
+     {
+      "key": "l2",
+      "zh": "第二级采信",
+      "cost": "RBT3（蒸馏 + int8）",
+      "n": 22313,
+      "share": 0.2814,
+      "acc": 0.7457
+     },
+     {
+      "key": "l3",
+      "zh": "第三级采信",
+      "cost": "BERT int8",
+      "n": 310,
+      "share": 0.0039,
+      "acc": 0.571
+     },
+     {
+      "key": "rejected",
+      "zh": "拒识 · 转人工",
+      "cost": "转人工复核",
+      "n": 920,
+      "share": 0.0116,
+      "acc": null
+     }
+    ]
+   },
+   {
+    "escalate_at": 0.36,
+    "answered_acc": 0.8492,
+    "overall_acc": 0.8374,
+    "teacher_traffic": 0.0188,
+    "segments": [
+     {
+      "key": "l1",
+      "zh": "第一级采信",
+      "cost": "fastText + TextCNN",
+      "n": 55755,
+      "share": 0.7031,
+      "acc": 0.8901
+     },
+     {
+      "key": "l2",
+      "zh": "第二级采信",
+      "cost": "RBT3（蒸馏 + int8）",
+      "n": 22049,
+      "share": 0.2781,
+      "acc": 0.7507
+     },
+     {
+      "key": "l3",
+      "zh": "第三级采信",
+      "cost": "BERT int8",
+      "n": 391,
+      "share": 0.0049,
+      "acc": 0.5831
+     },
+     {
+      "key": "rejected",
+      "zh": "拒识 · 转人工",
+      "cost": "转人工复核",
+      "n": 1103,
+      "share": 0.0139,
+      "acc": null
+     }
+    ]
+   },
+   {
+    "escalate_at": 0.39,
+    "answered_acc": 0.8509,
+    "overall_acc": 0.8367,
+    "teacher_traffic": 0.0228,
+    "segments": [
+     {
+      "key": "l1",
+      "zh": "第一级采信",
+      "cost": "fastText + TextCNN",
+      "n": 55755,
+      "share": 0.7031,
+      "acc": 0.8901
+     },
+     {
+      "key": "l2",
+      "zh": "第二级采信",
+      "cost": "RBT3（蒸馏 + int8）",
+      "n": 21738,
+      "share": 0.2741,
+      "acc": 0.7561
+     },
+     {
+      "key": "l3",
+      "zh": "第三级采信",
+      "cost": "BERT int8",
+      "n": 484,
+      "share": 0.0061,
+      "acc": 0.595
+     },
+     {
+      "key": "rejected",
+      "zh": "拒识 · 转人工",
+      "cost": "转人工复核",
+      "n": 1321,
+      "share": 0.0167,
+      "acc": null
+     }
+    ]
+   },
+   {
+    "escalate_at": 0.42,
+    "answered_acc": 0.8524,
+    "overall_acc": 0.8361,
+    "teacher_traffic": 0.0264,
+    "segments": [
+     {
+      "key": "l1",
+      "zh": "第一级采信",
+      "cost": "fastText + TextCNN",
+      "n": 55755,
+      "share": 0.7031,
+      "acc": 0.8901
+     },
+     {
+      "key": "l2",
+      "zh": "第二级采信",
+      "cost": "RBT3（蒸馏 + int8）",
+      "n": 21451,
+      "share": 0.2705,
+      "acc": 0.7613
+     },
+     {
+      "key": "l3",
+      "zh": "第三级采信",
+      "cost": "BERT int8",
+      "n": 581,
+      "share": 0.0073,
+      "acc": 0.6007
+     },
+     {
+      "key": "rejected",
+      "zh": "拒识 · 转人工",
+      "cost": "转人工复核",
+      "n": 1511,
+      "share": 0.0191,
+      "acc": null
+     }
+    ]
+   },
+   {
+    "escalate_at": 0.45,
+    "answered_acc": 0.854,
+    "overall_acc": 0.8357,
+    "teacher_traffic": 0.0305,
+    "segments": [
+     {
+      "key": "l1",
+      "zh": "第一级采信",
+      "cost": "fastText + TextCNN",
+      "n": 55755,
+      "share": 0.7031,
+      "acc": 0.8901
+     },
+     {
+      "key": "l2",
+      "zh": "第二级采信",
+      "cost": "RBT3（蒸馏 + int8）",
+      "n": 21126,
+      "share": 0.2664,
+      "acc": 0.7677
+     },
+     {
+      "key": "l3",
+      "zh": "第三级采信",
+      "cost": "BERT int8",
+      "n": 716,
+      "share": 0.009,
+      "acc": 0.595
+     },
+     {
+      "key": "rejected",
+      "zh": "拒识 · 转人工",
+      "cost": "转人工复核",
+      "n": 1701,
+      "share": 0.0215,
+      "acc": null
+     }
+    ]
+   },
+   {
+    "escalate_at": 0.48,
+    "answered_acc": 0.8557,
+    "overall_acc": 0.8352,
+    "teacher_traffic": 0.0348,
+    "segments": [
+     {
+      "key": "l1",
+      "zh": "第一级采信",
+      "cost": "fastText + TextCNN",
+      "n": 55755,
+      "share": 0.7031,
+      "acc": 0.8901
+     },
+     {
+      "key": "l2",
+      "zh": "第二级采信",
+      "cost": "RBT3（蒸馏 + int8）",
+      "n": 20780,
+      "share": 0.262,
+      "acc": 0.7742
+     },
+     {
+      "key": "l3",
+      "zh": "第三级采信",
+      "cost": "BERT int8",
+      "n": 858,
+      "share": 0.0108,
+      "acc": 0.6014
+     },
+     {
+      "key": "rejected",
+      "zh": "拒识 · 转人工",
+      "cost": "转人工复核",
+      "n": 1905,
+      "share": 0.024,
+      "acc": null
+     }
+    ]
+   },
+   {
+    "escalate_at": 0.51,
+    "answered_acc": 0.8573,
+    "overall_acc": 0.8344,
+    "teacher_traffic": 0.0397,
+    "segments": [
+     {
+      "key": "l1",
+      "zh": "第一级采信",
+      "cost": "fastText + TextCNN",
+      "n": 55755,
+      "share": 0.7031,
+      "acc": 0.8901
+     },
+     {
+      "key": "l2",
+      "zh": "第二级采信",
+      "cost": "RBT3（蒸馏 + int8）",
+      "n": 20397,
+      "share": 0.2572,
+      "acc": 0.7806
+     },
+     {
+      "key": "l3",
+      "zh": "第三级采信",
+      "cost": "BERT int8",
+      "n": 1033,
+      "share": 0.013,
+      "acc": 0.6031
+     },
+     {
+      "key": "rejected",
+      "zh": "拒识 · 转人工",
+      "cost": "转人工复核",
+      "n": 2113,
+      "share": 0.0266,
+      "acc": null
+     }
+    ]
+   },
+   {
+    "escalate_at": 0.54,
+    "answered_acc": 0.8589,
+    "overall_acc": 0.8337,
+    "teacher_traffic": 0.0447,
+    "segments": [
+     {
+      "key": "l1",
+      "zh": "第一级采信",
+      "cost": "fastText + TextCNN",
+      "n": 55755,
+      "share": 0.7031,
+      "acc": 0.8901
+     },
+     {
+      "key": "l2",
+      "zh": "第二级采信",
+      "cost": "RBT3（蒸馏 + int8）",
+      "n": 19997,
+      "share": 0.2522,
+      "acc": 0.787
+     },
+     {
+      "key": "l3",
+      "zh": "第三级采信",
+      "cost": "BERT int8",
+      "n": 1221,
+      "share": 0.0154,
+      "acc": 0.6118
+     },
+     {
+      "key": "rejected",
+      "zh": "拒识 · 转人工",
+      "cost": "转人工复核",
+      "n": 2325,
+      "share": 0.0293,
+      "acc": null
+     }
+    ]
+   },
+   {
+    "escalate_at": 0.57,
+    "answered_acc": 0.8605,
+    "overall_acc": 0.8328,
+    "teacher_traffic": 0.0508,
+    "segments": [
+     {
+      "key": "l1",
+      "zh": "第一级采信",
+      "cost": "fastText + TextCNN",
+      "n": 55755,
+      "share": 0.7031,
+      "acc": 0.8901
+     },
+     {
+      "key": "l2",
+      "zh": "第二级采信",
+      "cost": "RBT3（蒸馏 + int8）",
+      "n": 19516,
+      "share": 0.2461,
+      "acc": 0.7942
+     },
+     {
+      "key": "l3",
+      "zh": "第三级采信",
+      "cost": "BERT int8",
+      "n": 1479,
+      "share": 0.0187,
+      "acc": 0.62
+     },
+     {
+      "key": "rejected",
+      "zh": "拒识 · 转人工",
+      "cost": "转人工复核",
+      "n": 2548,
+      "share": 0.0321,
+      "acc": null
+     }
+    ]
+   },
+   {
+    "escalate_at": 0.6,
+    "answered_acc": 0.8622,
+    "overall_acc": 0.8322,
+    "teacher_traffic": 0.0569,
+    "segments": [
+     {
+      "key": "l1",
+      "zh": "第一级采信",
+      "cost": "fastText + TextCNN",
+      "n": 55755,
+      "share": 0.7031,
+      "acc": 0.8901
+     },
+     {
+      "key": "l2",
+      "zh": "第二级采信",
+      "cost": "RBT3（蒸馏 + int8）",
+      "n": 19032,
+      "share": 0.24,
+      "acc": 0.8028
+     },
+     {
+      "key": "l3",
+      "zh": "第三级采信",
+      "cost": "BERT int8",
+      "n": 1749,
+      "share": 0.0221,
+      "acc": 0.6215
+     },
+     {
+      "key": "rejected",
+      "zh": "拒识 · 转人工",
+      "cost": "转人工复核",
+      "n": 2762,
+      "share": 0.0348,
+      "acc": null
+     }
+    ]
+   },
+   {
+    "escalate_at": 0.63,
+    "answered_acc": 0.8638,
+    "overall_acc": 0.8316,
+    "teacher_traffic": 0.0633,
+    "segments": [
+     {
+      "key": "l1",
+      "zh": "第一级采信",
+      "cost": "fastText + TextCNN",
+      "n": 55755,
+      "share": 0.7031,
+      "acc": 0.8901
+     },
+     {
+      "key": "l2",
+      "zh": "第二级采信",
+      "cost": "RBT3（蒸馏 + int8）",
+      "n": 18520,
+      "share": 0.2335,
+      "acc": 0.8117
+     },
+     {
+      "key": "l3",
+      "zh": "第三级采信",
+      "cost": "BERT int8",
+      "n": 2072,
+      "share": 0.0261,
+      "acc": 0.6211
+     },
+     {
+      "key": "rejected",
+      "zh": "拒识 · 转人工",
+      "cost": "转人工复核",
+      "n": 2951,
+      "share": 0.0372,
+      "acc": null
+     }
+    ]
+   },
+   {
+    "escalate_at": 0.66,
+    "answered_acc": 0.8652,
+    "overall_acc": 0.8311,
+    "teacher_traffic": 0.0702,
+    "segments": [
+     {
+      "key": "l1",
+      "zh": "第一级采信",
+      "cost": "fastText + TextCNN",
+      "n": 55755,
+      "share": 0.7031,
+      "acc": 0.8901
+     },
+     {
+      "key": "l2",
+      "zh": "第二级采信",
+      "cost": "RBT3（蒸馏 + int8）",
+      "n": 17975,
+      "share": 0.2267,
+      "acc": 0.8201
+     },
+     {
+      "key": "l3",
+      "zh": "第三级采信",
+      "cost": "BERT int8",
+      "n": 2442,
+      "share": 0.0308,
+      "acc": 0.6286
+     },
+     {
+      "key": "rejected",
+      "zh": "拒识 · 转人工",
+      "cost": "转人工复核",
+      "n": 3126,
+      "share": 0.0394,
+      "acc": null
+     }
+    ]
+   },
+   {
+    "escalate_at": 0.69,
+    "answered_acc": 0.8666,
+    "overall_acc": 0.8307,
+    "teacher_traffic": 0.0776,
+    "segments": [
+     {
+      "key": "l1",
+      "zh": "第一级采信",
+      "cost": "fastText + TextCNN",
+      "n": 55755,
+      "share": 0.7031,
+      "acc": 0.8901
+     },
+     {
+      "key": "l2",
+      "zh": "第二级采信",
+      "cost": "RBT3（蒸馏 + int8）",
+      "n": 17391,
+      "share": 0.2193,
+      "acc": 0.8292
+     },
+     {
+      "key": "l3",
+      "zh": "第三级采信",
+      "cost": "BERT int8",
+      "n": 2866,
+      "share": 0.0361,
+      "acc": 0.6371
+     },
+     {
+      "key": "rejected",
+      "zh": "拒识 · 转人工",
+      "cost": "转人工复核",
+      "n": 3286,
+      "share": 0.0414,
+      "acc": null
+     }
+    ]
+   },
+   {
+    "escalate_at": 0.7,
+    "answered_acc": 0.8672,
+    "overall_acc": 0.8305,
+    "teacher_traffic": 0.0808,
+    "segments": [
+     {
+      "key": "l1",
+      "zh": "第一级采信",
+      "cost": "fastText + TextCNN",
+      "n": 55755,
+      "share": 0.7031,
+      "acc": 0.8901
+     },
+     {
+      "key": "l2",
+      "zh": "第二级采信",
+      "cost": "RBT3（蒸馏 + int8）",
+      "n": 17135,
+      "share": 0.2161,
+      "acc": 0.8332
+     },
+     {
+      "key": "l3",
+      "zh": "第三级采信",
+      "cost": "BERT int8",
+      "n": 3049,
+      "share": 0.0384,
+      "acc": 0.6412
+     },
+     {
+      "key": "rejected",
+      "zh": "拒识 · 转人工",
+      "cost": "转人工复核",
+      "n": 3359,
+      "share": 0.0424,
+      "acc": null
+     }
+    ]
+   },
+   {
+    "escalate_at": 0.72,
+    "answered_acc": 0.868,
+    "overall_acc": 0.8301,
+    "teacher_traffic": 0.0868,
+    "segments": [
+     {
+      "key": "l1",
+      "zh": "第一级采信",
+      "cost": "fastText + TextCNN",
+      "n": 55755,
+      "share": 0.7031,
+      "acc": 0.8901
+     },
+     {
+      "key": "l2",
+      "zh": "第二级采信",
+      "cost": "RBT3（蒸馏 + int8）",
+      "n": 16663,
+      "share": 0.2101,
+      "acc": 0.839
+     },
+     {
+      "key": "l3",
+      "zh": "第三级采信",
+      "cost": "BERT int8",
+      "n": 3421,
+      "share": 0.0431,
+      "acc": 0.6486
+     },
+     {
+      "key": "rejected",
+      "zh": "拒识 · 转人工",
+      "cost": "转人工复核",
+      "n": 3459,
+      "share": 0.0436,
+      "acc": null
+     }
+    ]
+   },
+   {
+    "escalate_at": 0.75,
+    "answered_acc": 0.869,
+    "overall_acc": 0.8298,
+    "teacher_traffic": 0.0967,
+    "segments": [
+     {
+      "key": "l1",
+      "zh": "第一级采信",
+      "cost": "fastText + TextCNN",
+      "n": 55755,
+      "share": 0.7031,
+      "acc": 0.8901
+     },
+     {
+      "key": "l2",
+      "zh": "第二级采信",
+      "cost": "RBT3（蒸馏 + int8）",
+      "n": 15873,
+      "share": 0.2002,
+      "acc": 0.8491
+     },
+     {
+      "key": "l3",
+      "zh": "第三级采信",
+      "cost": "BERT int8",
+      "n": 4092,
+      "share": 0.0516,
+      "acc": 0.6603
+     },
+     {
+      "key": "rejected",
+      "zh": "拒识 · 转人工",
+      "cost": "转人工复核",
+      "n": 3578,
+      "share": 0.0451,
+      "acc": null
+     }
+    ]
+   },
+   {
+    "escalate_at": 0.78,
+    "answered_acc": 0.8702,
+    "overall_acc": 0.8297,
+    "teacher_traffic": 0.1075,
+    "segments": [
+     {
+      "key": "l1",
+      "zh": "第一级采信",
+      "cost": "fastText + TextCNN",
+      "n": 55755,
+      "share": 0.7031,
+      "acc": 0.8901
+     },
+     {
+      "key": "l2",
+      "zh": "第二级采信",
+      "cost": "RBT3（蒸馏 + int8）",
+      "n": 15020,
+      "share": 0.1894,
+      "acc": 0.8598
+     },
+     {
+      "key": "l3",
+      "zh": "第三级采信",
+      "cost": "BERT int8",
+      "n": 4837,
+      "share": 0.061,
+      "acc": 0.6729
+     },
+     {
+      "key": "rejected",
+      "zh": "拒识 · 转人工",
+      "cost": "转人工复核",
+      "n": 3686,
+      "share": 0.0465,
+      "acc": null
+     }
+    ]
+   },
+   {
+    "escalate_at": 0.81,
+    "answered_acc": 0.8711,
+    "overall_acc": 0.8294,
+    "teacher_traffic": 0.1199,
+    "segments": [
+     {
+      "key": "l1",
+      "zh": "第一级采信",
+      "cost": "fastText + TextCNN",
+      "n": 55755,
+      "share": 0.7031,
+      "acc": 0.8901
+     },
+     {
+      "key": "l2",
+      "zh": "第二级采信",
+      "cost": "RBT3（蒸馏 + int8）",
+      "n": 14036,
+      "share": 0.177,
+      "acc": 0.8721
+     },
+     {
+      "key": "l3",
+      "zh": "第三级采信",
+      "cost": "BERT int8",
+      "n": 5709,
+      "share": 0.072,
+      "acc": 0.6833
+     },
+     {
+      "key": "rejected",
+      "zh": "拒识 · 转人工",
+      "cost": "转人工复核",
+      "n": 3798,
+      "share": 0.0479,
+      "acc": null
+     }
+    ]
+   },
+   {
+    "escalate_at": 0.84,
+    "answered_acc": 0.8718,
+    "overall_acc": 0.8293,
+    "teacher_traffic": 0.1336,
+    "segments": [
+     {
+      "key": "l1",
+      "zh": "第一级采信",
+      "cost": "fastText + TextCNN",
+      "n": 55755,
+      "share": 0.7031,
+      "acc": 0.8901
+     },
+     {
+      "key": "l2",
+      "zh": "第二级采信",
+      "cost": "RBT3（蒸馏 + int8）",
+      "n": 12952,
+      "share": 0.1633,
+      "acc": 0.8862
+     },
+     {
+      "key": "l3",
+      "zh": "第三级采信",
+      "cost": "BERT int8",
+      "n": 6718,
+      "share": 0.0847,
+      "acc": 0.6931
+     },
+     {
+      "key": "rejected",
+      "zh": "拒识 · 转人工",
+      "cost": "转人工复核",
+      "n": 3873,
+      "share": 0.0488,
+      "acc": null
+     }
+    ]
+   },
+   {
+    "escalate_at": 0.87,
+    "answered_acc": 0.8727,
+    "overall_acc": 0.8293,
+    "teacher_traffic": 0.1495,
+    "segments": [
+     {
+      "key": "l1",
+      "zh": "第一级采信",
+      "cost": "fastText + TextCNN",
+      "n": 55755,
+      "share": 0.7031,
+      "acc": 0.8901
+     },
+     {
+      "key": "l2",
+      "zh": "第二级采信",
+      "cost": "RBT3（蒸馏 + int8）",
+      "n": 11686,
+      "share": 0.1474,
+      "acc": 0.9043
+     },
+     {
+      "key": "l3",
+      "zh": "第三级采信",
+      "cost": "BERT int8",
+      "n": 7917,
+      "share": 0.0998,
+      "acc": 0.7035
+     },
+     {
+      "key": "rejected",
+      "zh": "拒识 · 转人工",
+      "cost": "转人工复核",
+      "n": 3940,
+      "share": 0.0497,
+      "acc": null
+     }
+    ]
+   },
+   {
+    "escalate_at": 0.9,
+    "answered_acc": 0.8731,
+    "overall_acc": 0.829,
+    "teacher_traffic": 0.1688,
+    "segments": [
+     {
+      "key": "l1",
+      "zh": "第一级采信",
+      "cost": "fastText + TextCNN",
+      "n": 55755,
+      "share": 0.7031,
+      "acc": 0.8901
+     },
+     {
+      "key": "l2",
+      "zh": "第二级采信",
+      "cost": "RBT3（蒸馏 + int8）",
+      "n": 10156,
+      "share": 0.1281,
+      "acc": 0.9216
+     },
+     {
+      "key": "l3",
+      "zh": "第三级采信",
+      "cost": "BERT int8",
+      "n": 9380,
+      "share": 0.1183,
+      "acc": 0.72
+     },
+     {
+      "key": "rejected",
+      "zh": "拒识 · 转人工",
+      "cost": "转人工复核",
+      "n": 4007,
+      "share": 0.0505,
+      "acc": null
+     }
+    ]
+   },
+   {
+    "escalate_at": 0.93,
+    "answered_acc": 0.8735,
+    "overall_acc": 0.829,
+    "teacher_traffic": 0.1931,
+    "segments": [
+     {
+      "key": "l1",
+      "zh": "第一级采信",
+      "cost": "fastText + TextCNN",
+      "n": 55755,
+      "share": 0.7031,
+      "acc": 0.8901
+     },
+     {
+      "key": "l2",
+      "zh": "第二级采信",
+      "cost": "RBT3（蒸馏 + int8）",
+      "n": 8229,
+      "share": 0.1038,
+      "acc": 0.9407
+     },
+     {
+      "key": "l3",
+      "zh": "第三级采信",
+      "cost": "BERT int8",
+      "n": 11272,
+      "share": 0.1421,
+      "acc": 0.7425
+     },
+     {
+      "key": "rejected",
+      "zh": "拒识 · 转人工",
+      "cost": "转人工复核",
+      "n": 4042,
+      "share": 0.051,
+      "acc": null
+     }
+    ]
+   },
+   {
+    "escalate_at": 0.96,
+    "answered_acc": 0.8736,
+    "overall_acc": 0.8287,
+    "teacher_traffic": 0.226,
+    "segments": [
+     {
+      "key": "l1",
+      "zh": "第一级采信",
+      "cost": "fastText + TextCNN",
+      "n": 55755,
+      "share": 0.7031,
+      "acc": 0.8901
+     },
+     {
+      "key": "l2",
+      "zh": "第二级采信",
+      "cost": "RBT3（蒸馏 + int8）",
+      "n": 5619,
+      "share": 0.0709,
+      "acc": 0.9605
+     },
+     {
+      "key": "l3",
+      "zh": "第三级采信",
+      "cost": "BERT int8",
+      "n": 13852,
+      "share": 0.1747,
+      "acc": 0.7721
+     },
+     {
+      "key": "rejected",
+      "zh": "拒识 · 转人工",
+      "cost": "转人工复核",
+      "n": 4072,
+      "share": 0.0514,
+      "acc": null
+     }
+    ]
+   },
+   {
+    "escalate_at": 0.99,
+    "answered_acc": 0.8737,
+    "overall_acc": 0.8287,
+    "teacher_traffic": 0.2846,
+    "segments": [
+     {
+      "key": "l1",
+      "zh": "第一级采信",
+      "cost": "fastText + TextCNN",
+      "n": 55755,
+      "share": 0.7031,
+      "acc": 0.8901
+     },
+     {
+      "key": "l2",
+      "zh": "第二级采信",
+      "cost": "RBT3（蒸馏 + int8）",
+      "n": 977,
+      "share": 0.0123,
+      "acc": 0.9887
+     },
+     {
+      "key": "l3",
+      "zh": "第三级采信",
+      "cost": "BERT int8",
+      "n": 18485,
+      "share": 0.2331,
+      "acc": 0.8181
+     },
+     {
+      "key": "rejected",
+      "zh": "拒识 · 转人工",
+      "cost": "转人工复核",
+      "n": 4081,
+      "share": 0.0515,
+      "acc": null
+     }
+    ]
+   }
+  ],
+  "fixed": {
+   "reject_below": 0.6
+  },
+  "reference": {
+   "teacher_alone": 0.8588,
+   "first_tier": 0.7504,
+   "oracle": 0.883
+  }
+ }
+}

@@ -1,0 +1,11 @@
+# 开发与测试依赖 —— 不进入生产镜像
+#
+# 安装方式：
+#     pip install -r requirements-dev.txt
+#
+# 它会先安装运行时的 requirements.txt，再补测试工具。
+-r requirements.txt
+
+pytest==8.4.2
+pytest-cov==7.1.0
+requests==2.32.5

@@ -1,0 +1,21 @@
+news_cascade
+Copyright 2026 Hmr (Jianlin Hao)
+
+This product includes model weights derived from the following works:
+
+  * bert-base-chinese
+    Copyright Google AI Language Team / Hugging Face
+    Licensed under the Apache License, Version 2.0
+    https://huggingface.co/google-bert/bert-base-chinese
+
+  * RBT3
+    Copyright HFL (Harbin Institute of Technology, FLT)
+    Licensed under the Apache License, Version 2.0
+    https://huggingface.co/hfl/rbt3
+
+The released int8 ONNX weights are modified versions of the above models:
+they were fine-tuned, distilled, exported to ONNX, and dynamically quantized
+to int8 by this project. See THIRD_PARTY_NOTICES.md and MODEL_CARD.md.
+
+The dataset used for training is NOT part of this repository and is NOT
+licensed under the Apache License, Version 2.0. See DATA_SOURCE.md.

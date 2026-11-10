@@ -1,0 +1,24 @@
+# 训练环境依赖 —— 在线服务**不需要**这些，所以单独一个文件
+#
+# ★ 为什么不在 requirements.txt 里：
+#   在线服务跑的是 ONNX（不依赖 torch），而训练要的是 CUDA 版 torch。
+#   **不装 torch 的完整理由（以及它不该用「省体积」来论证这件事）
+#   写在 requirements.txt 末尾那段** —— 这里的 torch 是本机训练环境装的
+#   cu130 版，装完 2927 MB，比那份文档里说的任何数字都大。
+#   拿它当部署成本的参照是错的：部署是纯 CPU 推理。
+
+# PyTorch（CUDA 版不在 PyPI 上，要指定索引；CPU 版直接 pip install torch 即可）
+--index-url https://mirror.sjtu.edu.cn/pytorch-wheels/cu130/
+torch==2.14.0
+--index-url https://pypi.aliyun.com/simple/
+
+transformers==4.35.2
+datasets==4.1.0
+accelerate==1.9.0
+
+# ONNX 导出与量化
+onnx==1.22.0
+onnxruntime==1.30.0
+
+# 数据探查与可视化
+matplotlib==3.10.6

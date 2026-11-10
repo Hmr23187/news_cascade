@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
+  <!-- 三级级联：三个由浅到深的方块，颜色就是项目的主色阶 -->
+  <rect width="32" height="32" rx="7" fill="#fcfcfb"/>
+  <rect x="6" y="7"  width="20" height="5" rx="2" fill="#86b6ef"/>
+  <rect x="6" y="14" width="14" height="5" rx="2" fill="#2a78d6"/>
+  <rect x="6" y="21" width="8"  height="5" rx="2" fill="#104281"/>
+</svg>

@@ -1,0 +1,114 @@
+/* ============================================================================
+   设计系统 —— 全站唯一的颜色和字体来源
+
+   色板沿用 training/data_report.py 与 scripts/build_doc_html.py 的取值，
+   与文档、PPT 保持同一套视觉语言。
+   全站只有一个色相（蓝）：深浅表示量级；拒识是设计出口而非错误，
+   三个决策状态靠处理手法区分，不引入第二个色相。
+   ========================================================================= */
+
+:root {
+  color-scheme: light;
+
+  /* ---------- 基础色（亮色）---------- */
+  --surface: #fcfcfb;      /* 页面底：近白纸，不用纯白 */
+  --panel: #ffffff;        /* 卡片面 */
+  --ink: #0b0b0b;          /* 主文字 */
+  --ink-2: #52514e;        /* 次文字 */
+  --muted: #898781;        /* 次要信息、轴标签 */
+  --rule: #e1e0d9;         /* 分隔线、网格 */
+  --rule-strong: #c3c2b7;  /* 强调分隔线、轴线 */
+
+  /* ---------- 强调色 ---------- */
+  --accent: #2a78d6;       /* 全站主色 */
+  --accent-deep: #104281;  /* 大数字、需要压住的地方 */
+  --accent-wash: #e8f0fc;  /* 荧光笔式高亮底 */
+  --code-bg: #f4f3ef;      /* 代码、等宽块底 */
+
+  /* ---------- 单色阶：深浅 = 量级 ---------- */
+  --blue-1: #86b6ef;       /* 最小 / 最便宜 */
+  --blue-2: #5598e7;
+  --blue-3: #2a78d6;
+  --blue-4: #104281;       /* 最大 / 最贵 */
+
+  /* ---------- 决策状态（商业版：一眼可读，不靠学语法）---------- */
+  --success: #16a34a;      /* 采信 accept：稳、可直接用 */
+  --success-wash: #dcfce7;
+  --warn: #d97706;         /* 升级 escalated：动用了更贵的模型 */
+  --warn-wash: #fef3c7;
+  --reject: #6b7280;       /* 拒识：出口，交给人，不是失败 */
+  --reject-wash: #f3f4f6;
+  --danger: #dc2626;       /* 层级矛盾：亮出来，不是报错 */
+
+  /* ---------- 阴影 ----------
+     三档基本不用：深度由「底色差 + 1px 边框」承担，更干净且适配暗色。
+     值保留给浮层（下拉、弹窗）使用。 */
+  --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.04);
+  --shadow: 0 4px 16px rgba(15, 23, 42, 0.06);
+  --shadow-lg: 0 12px 32px rgba(15, 23, 42, 0.08);
+
+  /* ---------- 字体 ----------
+     不从 Google Fonts CDN 引字体：国内部署拉不到，且失败是静默的。 */
+  --serif: 'Noto Serif SC', 'Source Han Serif SC', 'Songti SC', 'SimSun',
+    Georgia, 'Times New Roman', serif;
+  --sans: system-ui, -apple-system, 'Segoe UI', 'PingFang SC',
+    'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans SC', sans-serif;
+  --mono: ui-monospace, 'SF Mono', 'Cascadia Mono', 'Cascadia Code', Menlo,
+    Consolas, 'Courier New', monospace;
+
+  /* ---------- 版式与形状 ----------
+     圆角统一 6/4 两档，不用 999px 药丸形，保持工程感而非组件库默认皮肤。 */
+  --measure: 1080px;       /* 产品页比文章页稍宽，容纳左右结构 */
+  --radius: 6px;
+  --radius-sm: 4px;
+  --gap: 24px;
+
+  /* 商业版：标题也用无衬线，靠字重和字号对比，不靠衬线气质。 */
+  --font-display: var(--sans);
+}
+
+/* ============================================================================
+   暗色主题
+
+   跟随系统亮/暗设置，与 build_doc_html.py 的双主题保持一致。
+   单色阶在暗色下反向映射为「越亮 = 量级越大」：深蓝 #104281 在暗底不可见，
+   顺序含义不变，仅视觉锚点翻转。
+   ========================================================================= */
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+
+    --surface: #1a1a19;
+    --panel: #232322;
+    --ink: #ffffff;
+    --ink-2: #c3c2b7;
+    --muted: #898781;
+    --rule: #2c2c2a;
+    --rule-strong: #383835;
+
+    --accent: #3987e5;
+    --accent-deep: #8fbdf2;   /* 暗色下「深强调」= 浅蓝，见上面的说明 */
+    --accent-wash: #1b2737;
+    --code-bg: #232322;
+
+  /* ---------- 决策状态（商业版：一眼可读，不靠学语法）---------- */
+  --success: #4ade80;
+  --success-wash: #0f2e1d;
+  --warn: #fbbf24;
+  --warn-wash: #2e2410;
+  --reject: #9ca3af;
+  --reject-wash: #1f2937;
+  --danger: #f87171;
+
+  /* ---------- 阴影（暗色下降透明度）---------- */
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.3);
+  --shadow: 0 4px 16px rgba(0, 0, 0, 0.35);
+  --shadow-lg: 0 12px 32px rgba(0, 0, 0, 0.4);
+
+    /* 单色阶反向：越亮 = 量级越大 */
+    --blue-1: #2b4a72;
+    --blue-2: #3c6ba8;
+    --blue-3: #3987e5;
+    --blue-4: #8fbdf2;
+  }
+}
